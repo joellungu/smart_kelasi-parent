@@ -1,0 +1,19 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../samrt-kelasi"
+		},
+		{
+			"path": "../../QuarkusProjets/smartkelasiserveur"
+		},
+		{
+			"path": "../professeurs_app"
+		}
+	],
+	"settings": {
+		"java.configuration.updateBuildConfiguration": "automatic"
+	}
+}
