@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:smart_keslassi_parent/utils/requete.dart';
+import 'package:smart_keslassi_parent/utils/environnement.dart';
 
 class PresenceEleve extends StatelessWidget {
   Map eleve;
@@ -9,7 +9,7 @@ class PresenceEleve extends StatelessWidget {
 
   PresenceEleve(this.eleve, this.anneescolaire);
 
-  var box = GetStorage();
+  var box = boiteParent();
   Requete requete = Requete();
 
   final Map<String, Color> presenceColors = {
@@ -246,9 +246,9 @@ class PresenceEleve extends StatelessWidget {
 
   Future<List> getPresences() async {
     try {
-      final response = await requete.get("presenceeleve/${eleve['cle']}");
-      if (response != null) {
-        List presences = response as List;
+      final response = await requete.getE("presenceeleve/${eleve['cle']}");
+      if (response.isOk && response.body is List) {
+        List presences = response.body as List;
         // Filtrer par année scolaire
         return presences
             .where((p) => p['anneescolaire'] == anneescolaire)

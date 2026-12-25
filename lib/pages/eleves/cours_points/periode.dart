@@ -2,10 +2,10 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:smart_keslassi_parent/pages/eleves/cours_points/cours_points.dart';
 import 'package:smart_keslassi_parent/utils/periode.dart';
 import 'package:smart_keslassi_parent/utils/requete.dart';
+import 'package:smart_keslassi_parent/utils/environnement.dart';
 
 class Periode extends StatelessWidget {
   //
@@ -17,7 +17,7 @@ class Periode extends StatelessWidget {
   //
   Periode(this.eleve, this.anneescolaire);
   //
-  var box = GetStorage();
+  var box = boiteParent();
   //
   @override
   Widget build(BuildContext context) {
@@ -106,9 +106,20 @@ class Periode extends StatelessWidget {
                       courseResults,
                     );
                     //Get.back();
-                    String pl = data['place'];
+                    if (notes.isEmpty) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              "Aucune cote publiée pour cette période.",
+                            ),
+                          ),
+                        );
+                      }
+                      return;
+                    }
                     //
-                    String place = data['place'];
+                    String place = "${data['place'] ?? ''}";
                     //
                     Get.to(CoursPoints(period, place));
                   },
@@ -181,7 +192,7 @@ class Periode extends StatelessWidget {
     }
     //
     //
-    List cs = box.read("periode$classe${eleve['cleEcole']}") ?? [];
+    List cs = box.read("periode$classe${eleve['cleEcole']}$anneescolaire") ?? [];
     if (cours.isNotEmpty) {
       cs = cours;
     }
@@ -190,7 +201,7 @@ class Periode extends StatelessWidget {
     //
     //cs.addAll(cours);
     //
-    box.write('periode$classe${eleve['cleEcole']}', cs);
+    box.write('periode$classe${eleve['cleEcole']}$anneescolaire', cs);
     return cs;
   }
 

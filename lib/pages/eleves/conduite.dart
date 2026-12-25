@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:smart_keslassi_parent/utils/requete.dart';
+import 'package:smart_keslassi_parent/utils/environnement.dart';
 
 class ConduiteEleve extends StatelessWidget {
   Map eleve;
@@ -9,7 +9,7 @@ class ConduiteEleve extends StatelessWidget {
 
   ConduiteEleve(this.eleve, this.anneescolaire);
 
-  var box = GetStorage();
+  var box = boiteParent();
   Requete requete = Requete();
 
   final Map<String, Color> conduiteColors = {

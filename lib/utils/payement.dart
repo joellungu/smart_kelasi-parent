@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_keslassi_parent/utils/paiement_controller.dart';
 import 'package:uuid/uuid.dart';
-import '../main.dart';
 import 'package:http/http.dart' as http;
 
 class PayementMethode extends StatefulWidget {
@@ -119,8 +118,11 @@ class _PayementMethode extends State<PayementMethode> {
                 //
                 PaieController paiementController = Get.find();
                 //
-                Get.dialog(
-                  const Material(
+                showDialog(
+                  context: context,
+                  barrierDismissible: false,
+                  useRootNavigator: true,
+                  builder: (_) => const Material(
                     color: Colors.transparent,
                     child: Center(
                       child: SizedBox(
@@ -147,25 +149,27 @@ class _PayementMethode extends State<PayementMethode> {
                 widget.requette["currency"] = "USD"; // gender,
 
                 print('element: ${widget.requette}');
-                http.Response m = await paiementController.paiement(
-                  widget.requette,
-                );
+                http.Response m;
+                try {
+                  m = await paiementController.paiement(widget.requette);
+                } catch (_) {
+                  // Délai dépassé ou coupure réseau : issue inconnue.
+                  m = http.Response("", 504);
+                }
                 print("la reponse du serveur: $m");
-                if (m.statusCode == 200 || m.statusCode == 201) {
-                  //La fonction bloucle...
-                  //Get.back();
-                  if (jsonDecode(m.body)['code'] == "0") {
-                    Get.back();
-                    Get.back();
-                    //Lorsqu'il y a succès
-                    widget.f();
-                  } else {
-                    //
-                    Get.back();
-                    Get.back();
-                    //Un problème est survenu lors du paiement le code d'erreur est: ${jsonDecode(m.body)['code']}
-                    Get.dialog(
-                      Center(
+                if (!mounted) return;
+
+                void closeLoadingAndPayment() {
+                  final navigator = Navigator.of(context, rootNavigator: true);
+                  if (navigator.canPop()) navigator.pop(); // loading
+                  if (navigator.canPop()) navigator.pop(); // payment dialog
+                }
+
+                void showPaymentError(String message) {
+                  showDialog(
+                    context: context,
+                    builder: (dialogContext) {
+                      return Center(
                         child: Card(
                           child: Container(
                             padding: const EdgeInsets.all(5),
@@ -176,7 +180,7 @@ class _PayementMethode extends State<PayementMethode> {
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Text(
-                                  "Un problème est survenu lors du paiement le code d'erreur est: ${jsonDecode(m.body)['code']}",
+                                  message,
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
                                     fontWeight: FontWeight.bold,
@@ -185,7 +189,7 @@ class _PayementMethode extends State<PayementMethode> {
                                 ),
                                 ElevatedButton(
                                   onPressed: () {
-                                    Get.back();
+                                    Navigator.of(dialogContext).pop();
                                   },
                                   child: const Text("Compris"),
                                 ),
@@ -193,84 +197,35 @@ class _PayementMethode extends State<PayementMethode> {
                             ),
                           ),
                         ),
-                      ),
+                      );
+                    },
+                  );
+                }
+
+                if (m.statusCode == 200 || m.statusCode == 201) {
+                  if (jsonDecode(m.body)['code'] == "0") {
+                    closeLoadingAndPayment();
+                    widget.f();
+                  } else {
+                    closeLoadingAndPayment();
+                    showPaymentError(
+                      "Un problème est survenu lors du paiement le code d'erreur est: ${jsonDecode(m.body)['code']}",
                     );
-                    //widget.f();
-                    //widget.f(widget.requette); // En attendant...
-                    //
-                    // Get.back();
-                    // Get.back();
-                    // Get.dialog(
-                    //   Center(
-                    //     child: Card(
-                    //       child: Container(
-                    //         padding: const EdgeInsets.all(5),
-                    //         height: 130,
-                    //         width: 200,
-                    //         child: Column(
-                    //           mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    //           crossAxisAlignment: CrossAxisAlignment.center,
-                    //           children: [
-                    //             Text(
-                    //               "Un problème est survenu lors du paiement le code d'erreur est: ${jsonDecode(m.body)['code']}",
-                    //               textAlign: TextAlign.center,
-                    //               style: const TextStyle(
-                    //                 fontWeight: FontWeight.bold,
-                    //                 fontSize: 15,
-                    //               ),
-                    //             ),
-                    //             ElevatedButton(
-                    //               onPressed: () {
-                    //                 Get.back();
-                    //               },
-                    //               child: const Text("Compris"),
-                    //             ),
-                    //           ],
-                    //         ),
-                    //       ),
-                    //     ),
-                    //   ),
-                    // );
                   }
                 } else {
-                  //
-                  Get.back();
-                  Get.back();
-                  Get.dialog(
-                    Center(
-                      child: Card(
-                        child: Container(
-                          padding: const EdgeInsets.all(5),
-                          height: 130,
-                          width: 200,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Text(
-                                "Un problème est survenu lors du paiement le code d'erreur est: ${m.statusCode}",
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 15,
-                                ),
-                              ),
-                              ElevatedButton(
-                                onPressed: () {
-                                  Get.back();
-                                },
-                                child: const Text("Compris"),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+                  closeLoadingAndPayment();
+                  // 503/504 : le serveur a mis trop de temps à répondre, mais
+                  // le paiement a pu être validé sur le téléphone.
+                  showPaymentError(
+                    m.statusCode == 503 || m.statusCode == 504
+                        ? "Paiement en attente de confirmation. Ne payez pas à nouveau tout de suite."
+                        : "Un problème est survenu lors du paiement le code d'erreur est: ${m.statusCode}",
                   );
-                  //
                 }
               } else {
-                Get.snackbar("Erreur", "Le numéro est incorrecte");
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text("Le numéro est incorrecte")),
+                );
               }
               //print(ecole.value);
             },

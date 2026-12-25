@@ -1,13 +1,13 @@
 import 'dart:io';
 
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:smart_keslassi_parent/main.dart';
 import 'package:smart_keslassi_parent/utils/requete.dart';
+import 'package:smart_keslassi_parent/utils/environnement.dart';
 
 class QRViewExample extends StatefulWidget {
   @override
@@ -20,7 +20,7 @@ class QRViewExample extends StatefulWidget {
 class _QRViewExampleState extends State<QRViewExample> {
   final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
   //
-  var box = GetStorage();
+  var box = boiteParent();
   //
   String? qrText;
   String? serverResponse;

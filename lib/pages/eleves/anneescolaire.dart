@@ -2,15 +2,15 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:smart_keslassi_parent/pages/eleves/details_eleve.dart';
 import 'package:smart_keslassi_parent/utils/requete.dart';
+import 'package:smart_keslassi_parent/utils/environnement.dart';
 
 class Anneescolaire extends StatelessWidget {
   //
   Requete requete = Requete();
   //
-  var box = GetStorage();
+  var box = boiteParent();
   //
   Map eleve = {};
   //
@@ -156,14 +156,14 @@ class Anneescolaire extends StatelessWidget {
     }
 
     //
-    List cs = box.read("anneescolaire") ?? [];
+    List cs = box.read("anneescolaire$cleEcole") ?? [];
     if (cours.isNotEmpty) {
       cs = cours;
     }
     //
     //cs.addAll(cours);
     //
-    box.write('anneescolaire', cs);
+    box.write('anneescolaire$cleEcole', cs);
     return cs;
   }
 }

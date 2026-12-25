@@ -2,15 +2,16 @@ import 'dart:convert';
 
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
+import 'package:smart_keslassi_parent/utils/environnement.dart';
 
 class Requete extends GetConnect {
   //
-  String urlEPST = "https://smartkelasi-7109ee9b9b9b.herokuapp.com/";
+  String urlEPST = EnvironnementParent.urlServeur;
   //
   //String urlEPST = "http://192.168.1.110:9090/";
   //
-  String url = "https://smartkelasi-7109ee9b9b9b.herokuapp.com/";
-  static String urlSt = "https://smartkelasi-7109ee9b9b9b.herokuapp.com/";
+  String url = EnvironnementParent.urlServeur;
+  static String urlSt = EnvironnementParent.urlServeur;
   // String url = "http:// 192.168.100.253:8080/"; //192.168.43.7
   // static String urlSt = "http:// 192.168.100.253:8080/";
   //192.168.100.129

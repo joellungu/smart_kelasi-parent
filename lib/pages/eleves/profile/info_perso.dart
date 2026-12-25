@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:smart_keslassi_parent/utils/requete.dart';
+import 'package:smart_keslassi_parent/utils/environnement.dart';
 
 class InfoPerso extends StatelessWidget {
   //
@@ -11,7 +11,7 @@ class InfoPerso extends StatelessWidget {
   //
   Map eleve;
   //
-  var box = GetStorage();
+  var box = boiteParent();
   //
   InfoPerso(this.eleve);
   //

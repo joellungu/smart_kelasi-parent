@@ -2,17 +2,15 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_barcode_scanner_plus/flutter_barcode_scanner_plus.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
-import 'package:get_storage/get_storage.dart';
 import 'package:smart_keslassi_parent/main.dart';
 import 'package:smart_keslassi_parent/pages/eleves/anneescolaire.dart';
-import 'package:smart_keslassi_parent/pages/scanner.dart';
 import 'package:smart_keslassi_parent/utils/paiement_controller.dart' as p;
 import 'package:smart_keslassi_parent/utils/payement.dart';
 import 'package:smart_keslassi_parent/utils/requete.dart';
 import 'package:smart_keslassi_parent/utils/verification.dart';
+import 'package:smart_keslassi_parent/utils/environnement.dart';
 
 class Accueil extends StatefulWidget {
   @override
@@ -34,7 +32,7 @@ class _Accueil extends State<Accueil> {
   //
   int _currentPromoIndex = 0;
   //
-  var box = GetStorage();
+  var box = boiteParent();
   //
   final List<Map> promotions = [
     {
@@ -104,6 +102,7 @@ class _Accueil extends State<Accueil> {
       body: SafeArea(
         child: Column(
           children: [
+            const BandeauRecette(),
             const SizedBox(height: 10),
             // Boutons principaux
             Expanded(
@@ -185,162 +184,169 @@ class _Accueil extends State<Accueil> {
       floatingActionButton: Padding(
         padding: EdgeInsetsGeometry.all(10),
         child: FloatingActionButton.extended(
-          onPressed: () async {
-            //
-            //Get.to(QRViewExample());
-            Get.dialog(
-              Center(
-                child: Card(
-                  child: Container(
-                    color: Colors.grey.shade300,
-                    padding: EdgeInsets.all(10),
-                    height: 250,
-                    width: 250,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        Text(
-                          "Ajouter un élève par",
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.blue,
-                            fixedSize: Size(200, 45),
-                            textStyle: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          onPressed: () async {
-                            //
-                            Get.back();
-                            //
-                            String barcodeScanRes =
-                                await FlutterBarcodeScanner.scanBarcode(
-                                  "red",
-                                  "Annuler",
-                                  true,
-                                  ScanMode.QR,
-                                );
-                            //
-                            if (barcodeScanRes.isNotEmpty &&
-                                barcodeScanRes != "-1") {
-                              _sendToServer(barcodeScanRes);
-                            }
-                          },
-                          child: Text(
-                            "QrCode",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          "Ou par",
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.blue,
-                            fixedSize: Size(200, 45),
-                            textStyle: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          onPressed: () {
-                            Get.back();
-                            //
-                            TextEditingController barcodeScanRes =
-                                TextEditingController();
-                            //
-                            Get.dialog(
-                              Center(
-                                child: Card(
-                                  child: Container(
-                                    padding: EdgeInsets.all(10),
-                                    height: 250,
-                                    width: 250,
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceAround,
-                                      children: [
-                                        Text(
-                                          "Saisiez le code",
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 20,
-                                          ),
-                                        ),
-                                        TextField(
-                                          controller: barcodeScanRes,
-                                          decoration: InputDecoration(
-                                            border: OutlineInputBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(10),
-                                            ),
-                                          ),
-                                        ),
-                                        ElevatedButton(
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: Colors.blue,
-                                            fixedSize: Size(200, 45),
-                                            textStyle: TextStyle(
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                          onPressed: () async {
-                                            if (barcodeScanRes
-                                                .text
-                                                .isNotEmpty) {
-                                              Get.back();
-                                              _sendToServer(
-                                                barcodeScanRes.text,
-                                              );
-                                            }
-                                          },
-                                          child: Text("Valider"),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                          child: Text(
-                            "Code",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            );
-            //
+          onPressed: () {
+            _showAddEleveDialog();
           },
           label: Text("Ajouter un élève"),
           icon: Icon(Icons.person_add_alt),
         ),
       ),
+    );
+  }
+
+  void _showAddEleveDialog() {
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return Center(
+          child: Card(
+            child: Container(
+              color: Colors.grey.shade300,
+              padding: const EdgeInsets.all(10),
+              height: 250,
+              width: 250,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  const Text(
+                    "Ajouter un élève par",
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blue,
+                      fixedSize: const Size(200, 45),
+                    ),
+                    onPressed: () async {
+                      Navigator.of(dialogContext).pop();
+                      final barcodeScanRes =
+                          await FlutterBarcodeScanner.scanBarcode(
+                        "red",
+                        "Annuler",
+                        true,
+                        ScanMode.QR,
+                      );
+                      if (!mounted) return;
+                      if (barcodeScanRes.isNotEmpty &&
+                          barcodeScanRes != "-1") {
+                        // Attendre que l'activité native soit refermée
+                        // avant d'afficher dialogs / snackbars.
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (mounted) _sendToServer(barcodeScanRes);
+                        });
+                      }
+                    },
+                    child: const Text(
+                      "QrCode",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const Text(
+                    "Ou par",
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blue,
+                      fixedSize: const Size(200, 45),
+                    ),
+                    onPressed: () {
+                      Navigator.of(dialogContext).pop();
+                      _showManualCodeDialog();
+                    },
+                    child: const Text(
+                      "Code",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showManualCodeDialog() {
+    final barcodeScanRes = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return Center(
+          child: Card(
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              height: 250,
+              width: 250,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  const Text(
+                    "Saisiez le code",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 20,
+                    ),
+                  ),
+                  TextField(
+                    controller: barcodeScanRes,
+                    decoration: InputDecoration(
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blue,
+                      fixedSize: const Size(200, 45),
+                    ),
+                    onPressed: () {
+                      if (barcodeScanRes.text.isNotEmpty) {
+                        Navigator.of(dialogContext).pop();
+                        _sendToServer(barcodeScanRes.text);
+                      }
+                    },
+                    child: const Text("Valider"),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _closeLoadingIfOpen() {
+    if (!mounted) return;
+    final navigator = Navigator.of(context, rootNavigator: true);
+    if (navigator.canPop()) {
+      navigator.pop();
+    }
+  }
+
+  void _showError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
     );
   }
 
@@ -436,34 +442,57 @@ class _Accueil extends State<Accueil> {
   }
 
   Future<void> _sendToServer(String code) async {
-    // Affiche le loading systématiquement
-    Get.dialog(
-      const Center(
+    if (!mounted) return;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      useRootNavigator: true,
+      builder: (_) => const Center(
         child: SizedBox(
           height: 30,
           width: 30,
           child: CircularProgressIndicator(),
         ),
       ),
-      barrierDismissible: false,
     );
 
     try {
-      final url = Uri.parse("${Requete.urlSt}/eleve/numeroIdentifiant/$code");
+      final trimmedCode = code.trim();
+      final url = Uri.parse(
+        "${Requete.urlSt}eleve/numeroIdentifiant/$trimmedCode",
+      );
       final response = await http.get(
         url,
         headers: {"Content-Type": "application/json"},
       );
 
       if (response.statusCode == 200) {
-        Get.back(); // Ferme le loading
-        final data = jsonDecode(response.body);
-        Map eleve = data;
+        _closeLoadingIfOpen();
+        final decoded = jsonDecode(response.body);
+
+        // L'API doit renvoyer un objet élève (Map). Une List arrive si
+        // l'ancienne route /{classe}/{cleEcole} a été atteinte par erreur.
+        Map? eleve;
+        if (decoded is Map) {
+          eleve = Map<String, dynamic>.from(decoded);
+        } else if (decoded is List && decoded.isNotEmpty && decoded.first is Map) {
+          eleve = Map<String, dynamic>.from(decoded.first as Map);
+        }
+
+        if (eleve == null) {
+          _showError("Élève introuvable pour ce code.");
+          return;
+        }
+
+        final data = eleve;
 
         bool v = await verification.checkAbonnement(
-          eleve['numeroIdentifiant'],
-          eleve['anneescolaire'],
+          "${eleve['numeroIdentifiant']}",
+          "${eleve['anneescolaire']}",
         );
+
+        if (!mounted) return;
 
         if (v) {
           _addEleveToList(data);
@@ -477,7 +506,6 @@ class _Accueil extends State<Accueil> {
                 "Abonnement annuel pour donne accès aux parents aux informations de l'élève dont a la charge.",
           };
           showDialog(
-            // ignore: use_build_context_synchronously
             context: context,
             builder: (c) {
               return Material(
@@ -507,12 +535,16 @@ class _Accueil extends State<Accueil> {
           );
         }
       } else {
-        Get.back(); // Ferme le loading
-        Get.snackbar("Erreur", "Erreur: ${response.statusCode}");
+        _closeLoadingIfOpen();
+        _showError(
+          response.statusCode == 404
+              ? "Élève introuvable pour ce code."
+              : "Erreur: ${response.statusCode}",
+        );
       }
     } catch (e) {
-      Get.back(); // Ferme le loading
-      Get.snackbar("Erreur", "Erreur: $e");
+      _closeLoadingIfOpen();
+      _showError("Erreur: $e");
     }
   }
 }

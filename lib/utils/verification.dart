@@ -16,9 +16,11 @@ class Verification {
     if (response.isOk) {
       print("Data: ${response.statusCode}");
       print("Data: ${response.body}");
-      Map rep = response.body;
-      //
-      return rep["status"];
+      final body = response.body;
+      if (body is Map) {
+        return body["status"] == true;
+      }
+      return false;
     } else {
       print("Data: ${response.statusCode}");
       print("Data: ${response.body}");

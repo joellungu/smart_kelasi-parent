@@ -2,14 +2,14 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:smart_keslassi_parent/utils/requete.dart';
+import 'package:smart_keslassi_parent/utils/environnement.dart';
 
 class Adresse extends StatelessWidget {
   //
   Requete requete = Requete();
   //
-  var box = GetStorage();
+  var box = boiteParent();
   //
   Map eleve;
   //
