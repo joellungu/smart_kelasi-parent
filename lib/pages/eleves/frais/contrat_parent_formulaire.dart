@@ -35,7 +35,6 @@ class _ContratParentFormulaireState extends State<ContratParentFormulaire> {
   final _nom = TextEditingController();
   final _telephone = TextEditingController();
   final _email = TextEditingController();
-  final _faitA = TextEditingController();
 
   late final EleveConcerne _eleve = EleveConcerne.depuis(widget.eleve);
   final Set<String> _autresChoisis = {};
@@ -64,7 +63,7 @@ class _ContratParentFormulaireState extends State<ContratParentFormulaire> {
 
   @override
   void dispose() {
-    for (final c in [_etablissement, _nom, _telephone, _email, _faitA]) {
+    for (final c in [_etablissement, _nom, _telephone, _email]) {
       c.dispose();
     }
     super.dispose();
@@ -97,7 +96,6 @@ class _ContratParentFormulaireState extends State<ContratParentFormulaire> {
       );
       remplir(_telephone, 'telephone', lire(responsable, 'telephone1'));
       remplir(_email, 'email', lire(responsable, 'email'));
-      remplir(_faitA, 'faitA', '');
       final lienConnu = lire(brouillon, 'lienParente');
       _lien ??=
           lienConnu.isNotEmpty ? lienConnu : _lienDe(lire(responsable, 'role'));
@@ -136,7 +134,6 @@ class _ContratParentFormulaireState extends State<ContratParentFormulaire> {
       lienParente: _lien!,
       telephone: _telephone.text.trim(),
       email: _email.text.trim(),
-      faitA: _faitA.text.trim(),
       accepteActivation: _activation,
       accepteNotifications: _notifications,
       accepteConditions: _conditions,
@@ -154,7 +151,6 @@ class _ContratParentFormulaireState extends State<ContratParentFormulaire> {
         'lienParente': formulaire.lienParente,
         'telephone': formulaire.telephone,
         'email': formulaire.email,
-        'faitA': formulaire.faitA,
       });
       await widget.service.enregistrer(formulaire);
       if (mounted) widget.onAccepte();
@@ -244,7 +240,14 @@ class _ContratParentFormulaireState extends State<ContratParentFormulaire> {
     return Form(
       key: _formulaire,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        // Android dessine l'application sous la barre du téléphone : garder le
+        // bouton au-dessus d'elle, avec de la place pour le pouce.
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          64 + MediaQuery.paddingOf(context).bottom,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -363,9 +366,8 @@ class _ContratParentFormulaireState extends State<ContratParentFormulaire> {
               (v) => _conditions = v,
             ),
             const SizedBox(height: 10),
-            _champ('fait-a', _faitA, 'Fait à', controle: _obligatoire),
             Text(
-              'Le : ${DateFormat('dd/MM/yyyy').format(DateTime.now())}',
+              'Date : ${DateFormat('dd/MM/yyyy').format(DateTime.now())}',
               style: texte,
             ),
             const SizedBox(height: 10),
@@ -391,6 +393,13 @@ class _ContratParentFormulaireState extends State<ContratParentFormulaire> {
             const SizedBox(height: 16),
             FilledButton.icon(
               key: const Key('envoyer-formulaire'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(54),
+                // Partir du thème : un style neuf perdrait la police de l'application.
+                textStyle: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
               onPressed: _envoi ? null : _envoyer,
               icon:
                   _envoi

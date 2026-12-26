@@ -283,7 +283,12 @@ class _FraisState extends State<Frais> {
     return RefreshIndicator(
       onRefresh: _charger,
       child: ListView.builder(
-        padding: const EdgeInsets.all(12),
+        padding: EdgeInsets.fromLTRB(
+          12,
+          12,
+          12,
+          24 + MediaQuery.paddingOf(context).bottom,
+        ),
         itemCount: _frais.length + 1,
         itemBuilder: (context, index) {
           if (index == 0) return _enteteStatut(statut);

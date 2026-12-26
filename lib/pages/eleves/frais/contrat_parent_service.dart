@@ -53,7 +53,7 @@ class FormulaireParent {
     required this.lienParente,
     required this.telephone,
     required this.email,
-    required this.faitA,
+    this.faitA = 'Application mobile',
     required this.accepteActivation,
     required this.accepteNotifications,
     required this.accepteConditions,
@@ -69,6 +69,8 @@ class FormulaireParent {
   final String lienParente;
   final String telephone;
   final String email;
+
+  /// Le serveur exige un lieu : la signature se fait dans l'application.
   final String faitA;
   final bool accepteActivation;
   final bool accepteNotifications;

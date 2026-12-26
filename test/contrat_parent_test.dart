@@ -84,7 +84,6 @@ void main() {
     tester,
   ) async {
     await ouvrir(tester);
-    await tester.enterText(find.byKey(const Key('fait-a')), 'Kinshasa');
     await envoyer(tester);
 
     expect(find.textContaining('Cochez l’activation'), findsOneWidget);
@@ -96,7 +95,6 @@ void main() {
     tester,
   ) async {
     await ouvrir(tester);
-    await tester.enterText(find.byKey(const Key('fait-a')), 'Kinshasa');
     await toucher(tester, find.text('Ilunga Sarah'));
     await toucher(tester, find.byKey(const Key('accepte-activation')));
     await toucher(tester, find.byKey(const Key('accepte-conditions')));
@@ -107,7 +105,8 @@ void main() {
     expect(f.lienParente, 'MERE');
     expect(f.telephone, '0815000000');
     expect(f.etablissement, 'École Test');
-    expect(f.faitA, 'Kinshasa');
+    expect(f.faitA, 'Application mobile');
+    expect(find.byKey(const Key('fait-a')), findsNothing);
     expect(f.accepteNotifications, isFalse);
     expect(f.eleves.map((e) => e.numeroIdentifiant), ['MAT-001', 'MAT-002']);
     expect(f.versJson(DateTime.utc(2026, 12, 25))['contratVersion'], 1);
@@ -119,12 +118,45 @@ void main() {
   ) async {
     await ouvrir(tester);
     service.refus = 'Élève introuvable pour cette école et cette année.';
-    await tester.enterText(find.byKey(const Key('fait-a')), 'Kinshasa');
     await toucher(tester, find.byKey(const Key('accepte-activation')));
     await toucher(tester, find.byKey(const Key('accepte-conditions')));
     await envoyer(tester);
 
     expect(find.textContaining('Élève introuvable'), findsOneWidget);
     expect(accepte, isFalse);
+  });
+
+  testWidgets('le bouton reste au-dessus de la barre du téléphone', (
+    tester,
+  ) async {
+    // Téléphone courant avec ses trois boutons de navigation (48 points).
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 720);
+    tester.view.padding = const FakeViewPadding(bottom: 48);
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ContratParentFormulaire(
+            eleve: const {'nom': 'Test', 'numeroIdentifiant': 'MAT-1'},
+            anneescolaire: '2026-2027',
+            nomEcole: 'École Test',
+            service: _ServiceFactice(),
+            onAccepte: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -20000),
+    );
+    await tester.pumpAndSettle();
+
+    final bouton = tester.getRect(find.byKey(const Key('envoyer-formulaire')));
+    expect(bouton.height, greaterThanOrEqualTo(54));
+    expect(720 - bouton.bottom, greaterThanOrEqualTo(48 + 48));
   });
 }
