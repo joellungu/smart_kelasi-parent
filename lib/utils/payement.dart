@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:smart_keslassi_parent/utils/message_paiement.dart';
 import 'package:smart_keslassi_parent/utils/paiement_controller.dart';
 import 'package:uuid/uuid.dart';
 import 'package:http/http.dart' as http;
@@ -172,11 +173,10 @@ class _PayementMethode extends State<PayementMethode> {
                       return Center(
                         child: Card(
                           child: Container(
-                            padding: const EdgeInsets.all(5),
-                            height: 130,
-                            width: 200,
+                            padding: const EdgeInsets.all(16),
+                            width: 280,
                             child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Text(
@@ -187,6 +187,7 @@ class _PayementMethode extends State<PayementMethode> {
                                     fontSize: 15,
                                   ),
                                 ),
+                                const SizedBox(height: 12),
                                 ElevatedButton(
                                   onPressed: () {
                                     Navigator.of(dialogContext).pop();
@@ -202,25 +203,19 @@ class _PayementMethode extends State<PayementMethode> {
                   );
                 }
 
-                if (m.statusCode == 200 || m.statusCode == 201) {
-                  if (jsonDecode(m.body)['code'] == "0") {
-                    closeLoadingAndPayment();
-                    widget.f();
-                  } else {
-                    closeLoadingAndPayment();
-                    showPaymentError(
-                      "Un problème est survenu lors du paiement le code d'erreur est: ${jsonDecode(m.body)['code']}",
-                    );
-                  }
-                } else {
+                final bool recu = m.statusCode == 200 || m.statusCode == 201;
+                if (recu && jsonDecode(m.body)['code'] == "0") {
                   closeLoadingAndPayment();
-                  // 503/504 : le serveur a mis trop de temps à répondre, mais
-                  // le paiement a pu être validé sur le téléphone.
-                  showPaymentError(
-                    m.statusCode == 503 || m.statusCode == 504
-                        ? "Paiement en attente de confirmation. Ne payez pas à nouveau tout de suite."
-                        : "Un problème est survenu lors du paiement le code d'erreur est: ${m.statusCode}",
+                  widget.f();
+                } else {
+                  final echec = EchecPaiement.depuisReponse(
+                    m.statusCode,
+                    m.body,
                   );
+                  // Sans demande en cours, l'appelant n'a rien à vérifier.
+                  if (echec.rienADebiter) widget.requette.remove('reference');
+                  closeLoadingAndPayment();
+                  showPaymentError(echec.message);
                 }
               } else {
                 ScaffoldMessenger.of(context).showSnackBar(
