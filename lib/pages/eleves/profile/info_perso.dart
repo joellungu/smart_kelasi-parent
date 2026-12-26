@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_keslassi_parent/utils/requete.dart';
 import 'package:smart_keslassi_parent/utils/environnement.dart';
+import 'package:smart_keslassi_parent/utils/photo_eleve.dart';
 
 class InfoPerso extends StatelessWidget {
   //
@@ -32,10 +33,15 @@ class InfoPerso extends StatelessWidget {
             //
             return ListView.separated(
               padding: EdgeInsets.all(16),
-              itemCount: enseignant.length,
+              itemCount: enseignant.length + 1,
               separatorBuilder: (context, index) => Divider(),
               itemBuilder: (context, index) {
-                String key = enseignant.keys.elementAt(index);
+                if (index == 0) {
+                  return Center(
+                    child: PhotoEleve(eleve['numeroIdentifiant'], rayon: 56),
+                  );
+                }
+                String key = enseignant.keys.elementAt(index - 1);
                 var value = enseignant[key];
                 if (key == "id" ||
                     key == "cle" ||
